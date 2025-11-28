@@ -3,7 +3,7 @@
 # 切換到 docker 目錄
 cd "$(dirname "$0")"
 
-CONTAINER_NAME="viperx300s_robot"
+CONTAINER_NAME="ws200_robot"
 
 # 檢查容器是否已經在執行
 if [ "$(docker ps -q -f name=$CONTAINER_NAME)" ]; then
@@ -50,7 +50,7 @@ if [ $? -eq 0 ]; then
     echo "======================================"
     echo ""
     
-    # 在容器內創建 ttyDXL 符號連結 (如果 ttyUSB0 存在)
+    # 在容器內創建 ttyDXL 符號連結 (如果 ttyUSB1 存在)
     docker exec $CONTAINER_NAME bash -c '
         if [ -e "/dev/ttyUSB0" ]; then
             ln -sf /dev/ttyUSB0 /dev/ttyDXL

@@ -62,6 +62,9 @@ class XSHardwareInterface : public hardware_interface::SystemInterface
 public:
   RCLCPP_SHARED_PTR_DEFINITIONS(XSHardwareInterface)
 
+  /// @brief Destructor - ensures proper cleanup of threads and executor
+  ~XSHardwareInterface();
+
   /// @brief Initializes the XSHardwareInterface.
   CallbackReturn on_init(const hardware_interface::HardwareInfo & info) override;
 

@@ -20,27 +20,28 @@ Each program requires a separate terminal window:
 docker exec -it viperx300s_robot bash
 ```
 
-### 3. Launch System (Run in 4 terminals sequentially)
+### 3. Launch System (Run in separate terminals)
 
-**Terminal 1 - VLPoint Controller:**
+**Terminal 1 - MoveIt2 (Required):**
 ```bash
-ros2 launch vlpoint controller.launch.py
+ros2 launch interbotix_xsarm_moveit xsarm_moveit.launch.py \
+  robot_model:=vx300s \
+  hardware_type:=actual \
+  use_rviz:=true
 ```
 
-**Terminal 2 - VLPoint Worker:**
+**Terminal 2 - MoveIt Pose Subscriber:**
 ```bash
-ros2 launch vlpoint worker.launch.py
+# Inside container
+docker exec -it ws200_robot bash
+cd /workspace/ros2_ws
+source install/setup.bash
+ros2 launch moveit_pose_subscriber moveit_pose_subscriber.launch.py
 ```
 
-**Terminal 3 - Visual Servoing:**
-```bash
-ros2 launch vlservo vlservoing.launch.py
-```
-
-**Terminal 4 - MoveIt2:**
-```bash
-ros2 launch interbotix_xsarm_moveit xsarm_moveit.launch.py robot_model:=vx300s hardware_type:=actual
-```
+This node subscribes to:
+- `/moveit_start_pose` (geometry_msgs/PoseStamped) - Set planning start state
+- `/moveit_target_pose` (geometry_msgs/PoseStamped) - Target pose for motion execution
 
 ### 4. Stop Container
 
@@ -87,11 +88,38 @@ sudo usermod -aG dialout $USER
 ls -l /dev/ttyUSB*
 ```
 
-### RViz2 Not Displaying
+### RViz2 Not Displaying or Crashing
 
+**Quick Fix:**
 ```bash
-# Allow X11 on host
+# On host machine
 xhost +local:docker
+cd docker
+./stop.sh && ./run.sh
+```
+
+**If RViz2 still crashes, launch without visualization:**
+```bash
+# Inside container - MoveIt without RViz2
+ros2 launch interbotix_xsarm_moveit xsarm_moveit.launch.py \
+  robot_model:=vx300s \
+  hardware_type:=actual \
+  use_rviz:=false
+```
+
+**Alternative: Software rendering mode**
+```bash
+# Inside container - Force software rendering
+export LIBGL_ALWAYS_SOFTWARE=1
+ros2 launch interbotix_xsarm_moveit xsarm_moveit.launch.py \
+  robot_model:=vx300s \
+  hardware_type:=actual
+```
+
+**For detailed troubleshooting:**
+```bash
+cd docker
+./fix_rviz.sh
 ```
 
 ### Arm Not Responding

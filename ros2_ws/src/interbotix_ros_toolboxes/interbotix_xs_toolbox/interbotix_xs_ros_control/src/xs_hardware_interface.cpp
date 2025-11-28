@@ -36,6 +36,17 @@
 namespace interbotix_xs_ros_control
 {
 
+XSHardwareInterface::~XSHardwareInterface()
+{
+  // Ensure proper cleanup of executor and thread
+  if (executor) {
+    executor->cancel();
+  }
+  if (update_thread.joinable()) {
+    update_thread.join();
+  }
+}
+
 CallbackReturn XSHardwareInterface::on_init(const hardware_interface::HardwareInfo & info)
 {
   info_ = info;

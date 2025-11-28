@@ -1,10 +1,10 @@
 services:
-  viperx300s:
+  ws200:
     build:
       context: .
       dockerfile: Dockerfile
-    image: viperx300s-ros2:humble
-    container_name: viperx300s_robot
+    image: ws200-ros2:humble
+    container_name: ws200_robot
     
     # GPU 支援 (NVIDIA Container Runtime)
     runtime: nvidia
